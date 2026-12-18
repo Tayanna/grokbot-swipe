@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GROKBOT · Swipe Mode</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-state="guest" data-mode="auto">
+<div class="bg" aria-hidden="true"><i class="glo g1"></i><i class="glo g2"></i><i class="glo g3"></i><i class="glo g4"></i><i class="glo g5"></i><i class="wash"></i><i class="moon"></i></div>
+
+<div class="page">
+
+<header class="top">
+  <div class="logo"><img src="assets/agents/closer.png" alt=""></div>
+  <div class="brand"><b>Grok Bot</b><span>Swipe Mode</span></div>
+  <span class="grow"></span>
+
+  <div class="seg" id="mode" role="tablist" aria-label="Swipe mode">
+    <button role="tab" data-mode="auto" class="on">Auto</button>
+    <button role="tab" data-mode="manual">Manual</button>
+    <i class="thumb"></i>
+  </div>
+  <button class="round" id="mute" title="Sound on/off" aria-label="Sound on/off"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path class="w1" d="M15.5 9a4 4 0 0 1 0 6"/><path class="w2" d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+  <button class="round" id="share-btn" title="Share P&amp;L" aria-label="Share P&L"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
+  <button class="cta" id="connect">Connect wallet</button>
+  <div class="wpill" id="wpill"><span class="dot"></span><span class="wb" id="wbal">0</span><span class="wt">$GROKBOT</span><span class="addr">9Kx2…f4Qa</span><button class="cta small ghost" id="disconnect">Disconnect</button></div>
+</header>
+
+<div class="netbanner" id="netbanner" hidden role="status">
+  <i class="nb-spin"></i><div class="wb-t"><b id="nb-h">Reconnecting…</b><span id="nb-s">Lost connection. Swiping is paused — your tokens and open matches are safe.</span></div>
+</div>
+<div class="wbanner" id="wbanner" hidden role="alert">
+  <img id="wb-ic" alt=""><div class="wb-t"><b id="wb-h">Wallet account changed</b><span id="wb-s"></span></div>
+  <button class="cta small" id="wb-ok">I switched back</button>
+</div>
+<div class="grid">
+
+  <!-- LEFT: balance + matches + session -->
+  <aside class="col left">
+    <section class="balance">
+      <div class="bl"><span class="sub16">Paper balance</span><span class="bnote" id="bnote">Add funds to start swiping · Night shift</span></div>
+      <div class="bnum fit"><span class="cur">$</span><span id="bal">0.00</span></div>
+      <div class="bline">
+        <span class="delta fit" id="delta">—</span>
+        <span class="spark-wrap"><svg id="spark" viewBox="0 0 120 34" preserveAspectRatio="none"><path id="spark-p" d="M0 30 L120 30"/><circle id="spark-d" r="2.6" cx="120" cy="30"/></svg><span class="sub13">Past 24 hours</span></span>
+      </div>
+    </section>
+
+    <section class="matches">
+      <div class="sh"><b>Matches</b><span class="sub14" id="m-count">0 open</span></div>
+      <div class="rings" id="rings"></div>
+    </section>
+
+    <section class="card closebox" id="closebox">
+      <div class="sh"><b>Recent closes</b><span class="sub12" id="cl-n">—</span></div>
+      <div class="cl-list" id="cl-list"><span class="cl-empty">Closed matches land here</span></div>
+    </section>
+
+    <section class="card sess" id="sess">
+      <div class="sh"><b>Session</b><span class="sub12" id="sess-id">—</span></div>
+      <dl>
+        <div><dt>Deposited</dt><dd id="s-dep">—</dd></div>
+        <div><dt>Swiped</dt><dd id="s-sw">0</dd></div>
+        <div><dt>Matches</dt><dd id="s-m">0</dd></div>
+        <div><dt>Win rate</dt><dd id="s-wr">—</dd></div>
+      </dl>
+      <button class="cta ghost wide" id="end">Return tokens</button>
+      <p class="fine">Returned in full when you stop.</p>
+    </section>
+  </aside>
+
+  <!-- CENTER: deck -->
+  <main class="col center">
+    <div class="deckwrap" id="deckwrap">
+      <div class="deck" id="deck"></div>
+      <div class="dry" id="dry" aria-live="polite">
+        <div class="dry-radar"><i></i><i></i><i></i><img src="assets/peek.png" alt=""></div>
+        <h3>Grok is scanning…</h3>
+        <p>No coin worth a swipe right now. New ones land here as soon as the scanner finds them.</p>
+        <span class="dry-n" id="dry-n">0 looked at · none passed the checks yet</span>
+      </div>
+
+      <div class="empty" id="empty">
+        <div class="ghost-bot"><img class="peek" src="assets/peek.png" alt=""></div>
+        <h2 id="empty-h">Your deck is empty</h2>
+        <p id="empty-p">Add funds and Grok starts swiping<br>Solana memecoins for you</p>
+        <button class="cta big pale prime" id="empty-cta">Add funds</button>
+        <p class="fuel-note" id="fuel-note"></p>
+      </div>
+
+    </div>
+
+    <div class="hintslot"><span class="upnext" id="upnext"></span><div class="hint" id="hint" aria-live="polite">
+      <img id="hint-av" src="assets/agents/edge.png" alt="">
+      <div><b id="hint-n">EDGE</b><span id="hint-t"></span></div>
+    </div></div>
+
+    <div class="controls" id="controls">
+      <button class="act no" id="no" aria-label="Pass"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="counter"><b id="swiped">0</b><span id="swiped-l">swiped · idle</span></div>
+      <button class="act yes" id="yes" aria-label="Match"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.4C.9 8.2 2.8 4.5 6.4 4.5c2 0 3.6 1.1 4.6 2.7h2c1-1.6 2.6-2.7 4.6-2.7 3.6 0 5.5 3.7 4 7.1C19.5 16.4 12 21 12 21z"/></svg></button>
+    </div>
+    <div class="kbd" id="kbd">← pass &nbsp;·&nbsp; → match &nbsp;·&nbsp; or drag the card</div>
+  </main>
+
+  <!-- RIGHT: messages -->
+  <aside class="col right">
+    <section class="card msgs" id="msgs">
+      <div class="sh"><b>Messages</b><span class="sub14" id="msg-count">0 matches</span></div>
+      <div class="msg-empty" id="msg-empty"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21V9a5 5 0 0 1 10 0v12"/><path d="M5 21h14"/></svg><b>No messages yet</b><span>tokens text you when Grok matches</span></div>
+      <div class="msg-list" id="msg-list"></div>
+    </section>
+
+    <section class="card crewbox">
+      <div class="sh"><b>Agents</b><span class="sub12" id="crew-line">standing by</span></div>
+      <div class="crew-row" id="crew-row"></div>
+  <div class="conv"><div class="conv-lb"><span>Pass</span><span>Ape</span></div>
+    <div class="conv-bar"><canvas id="conv-c"></canvas><img class="conv-th" id="conv-th" src="assets/agents/closer.png" alt=""></div>
+    <div class="conv-ft" id="conv-ft">votes on the card on top</div></div>
+    </section>
+
+    <section class="card scanner" id="scanner">
+      <div class="sh"><b>Scanner</b><span class="sub12"><i class="dot-live"></i><span id="scan-n">0</span> scanned</span></div>
+      <div class="scan-list" id="scan-list"></div>
+    </section>
+  </aside>
+
+</div>
+
+<footer class="foot"><span>Grok Bot is an entertainment product. Trading activity shown is a visualization. Tokens you add are returned in full; nothing is earned or spent.</span><b>PAPER SIMULATION</b></footer>
+</div>
+
+<!-- toast (dynamic-island style) -->
+<div class="toast" id="toast" role="status"><i class="t-ic" id="t-ic"></i><div><b id="t-h"></b><span id="t-s"></span></div><svg class="t-sp" id="t-sp" viewBox="0 0 120 34" preserveAspectRatio="none"><path d="M0 12 L20 8 L40 20 L60 16 L80 28 L100 22 L120 30"/></svg><span class="t-go">Share</span></div>
+
+<!-- Add funds sheet -->
+<div class="scrim" id="sheet-scrim"></div>
+<section class="sheet wsel" id="wsel" aria-hidden="true" role="dialog" aria-label="Connect a wallet">
+  <button class="sheet-x" id="wsel-x" aria-label="Close">✕</button>
+  <h3>Connect a wallet</h3>
+  <div class="sub">on Solana to continue</div>
+  <div class="wlist" id="wlist"></div>
+  <button class="wmore" id="wmore">More options <span>▾</span></button>
+  <div class="wconf" id="wconf" hidden>
+    <div class="wc-ic"><i class="wc-ring"></i><img id="wc-img" alt=""></div>
+    <b id="wc-t">Opening Phantom...</b>
+    <span id="wc-s">Confirm connection in the extension</span>
+    <div class="wc-act"><button class="cta ghost small" id="wc-back">Back</button><button class="cta small" id="wc-retry" hidden>Retry</button><a class="cta small" id="wc-get" target="_blank" rel="noopener" hidden>Install</a></div>
+  </div>
+  <p class="fine c">GROKBOT never moves tokens without your signature. What you add comes back in full.</p>
+</section>
+<section class="sheet" id="sheet" aria-hidden="true" role="dialog" aria-label="Add funds">
+  <button class="sheet-x" id="sheet-x" aria-label="Close">✕</button>
+  <h3>Add funds</h3>
+  <div class="sub">Trading wallet · Solana</div>
+  <div class="wcard"><div class="wc-h"><span><img src="assets/agents/closer.png" alt="">Grok Bot Wallet</span><em>SOL</em></div>
+    <div class="wc-l">Available to trade</div><div class="wc-v" id="sh-avail">$0.00</div><div class="wc-a">•••• 9Kx2</div></div>
+  <div class="row"><span>Amount</span><b id="sh-amt">$66</b></div>
+  <div class="chips4" id="sh-chips"><button data-v="25">$25</button><button data-v="50">$50</button><button data-v="66" class="on">$66</button><button data-v="250">$250</button></div>
+  <div class="row from-l"><span>From</span></div>
+  <div class="from"><img id="sh-wic" src="assets/wallets/phantom.svg" alt="">
+    <div class="fw"><b id="sh-wn">Phantom</b><span>9Kx2…f4Qa</span></div>
+    <div class="fb"><b id="sh-main">250,000</b><span>$GROKBOT available</span></div></div>
+  <div class="sh-err" id="sh-err" hidden><b id="sh-err-t">Not enough $GROKBOT</b><span id="sh-err-s"></span></div>
+  <button class="cta big pale2 prime" id="sh-go">Deposit $66</button>
+  <button class="sh-get" id="sh-get" hidden>Get more $GROKBOT</button>
+  <p class="fine c">1 $GROKBOT = $1 on screen. Returned in full when you tap Return tokens.</p>
+  <div class="faceid" id="faceid"><div class="wc-ic"><i class="wc-ring"></i><img id="fa-img" alt=""></div><b id="faceid-t">Approve in Phantom</b><span id="faceid-s">Confirm the transaction in your wallet</span><div class="fa-act" id="fa-act" hidden><button class="cta ghost small" id="fa-back">Back</button><button class="cta small" id="fa-retry">Try again</button></div></div>
+</section>
+
+<!-- It's a Pump takeover -->
+<section class="pump" id="pump" aria-hidden="true">
+  <div class="pump-card"><div class="pump-in">
+    <h2>It's a Pump</h2>
+    <p id="pm-sub">Grok Bot and $LUMA matched</p>
+    <div class="pair" id="pm-pair"><img class="pb" src="assets/agents/closer.png" alt=""><span class="pc" id="pm-coin"></span></div>
+    <div class="pm-big fit" id="pm-big">+$0.00</div>
+    <div class="pm-meta fit" id="pm-meta"></div>
+    <div class="pm-chart card"><div class="ch-h"><b id="pm-ct">$LUMA · last 24h</b><span>simulated 15m closes · UTC</span></div><svg id="pm-svg"></svg><div class="ch-f"><span id="pm-t0"></span><span id="pm-t1"></span></div></div>
+    <div class="chat" id="pm-chat"></div>
+    <div class="pm-act"><button class="cta big prime" id="pm-share">Share this</button><button class="cta big ghost2" id="pm-keep">Keep swiping</button></div>
+    <i class="pm-timer" id="pm-timer"></i>
+  </div></div>
+</section>
+
+<!-- Share P&L -->
+<section class="share" id="share" aria-hidden="true" role="dialog" aria-label="Share P&L">
+  <div class="share-in">
+    <div class="share-hd"><i></i><h3>Share P&amp;L</h3>
+    </div>
+    <div class="scard card" id="scard">
+      <div class="sc-h"><img src="assets/agents/closer.png" alt=""><div><b>Grok Bot · Swipe Mode</b><span id="sc-run">—</span></div><button class="ov-x" id="share-close" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="sc-l">Total profit <em>(on screen)</em></div>
+      <div class="sc-big fit" id="sc-big">+$0.00</div>
+      <div class="sc-x"><span id="sc-mult" class="fit">×1.0</span><span id="sc-range" class="fit">—</span></div>
+      <svg id="sc-svg"></svg>
+      <div class="sc-stats"><div><span>Matches</span><b id="sc-m" class="fit">0</b></div><div><span>Pumps</span><b id="sc-p" class="fit">0</b></div><div><span>Win rate</span><b class="g" id="sc-w">—</b></div><div><span>Rugs dodged</span><b class="r fit" id="sc-r">0</b></div></div>
+      <ul class="sc-top" id="sc-top"></ul>
+      <div class="sc-f">Grok Bot · paper simulation · Solana memecoins</div>
+    </div>
+    <div class="sc-act">
+      <button data-a="copy"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></i><span>Copy</span></button>
+      <button data-a="save"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 11 12 15.5 16.5 11"/><path d="M5 20h14"/></svg></i><span>Save image</span></button>
+      <a class="x-btn" id="sc-x" target="_blank" rel="noopener"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 3h3.1l-6.8 7.8L21.8 21h-6.2l-4.9-6.4L5.1 21H2l7.3-8.3L2.3 3h6.4l4.4 5.8zM16.4 19.2h1.7L7.7 4.7H5.9z"/></svg></i><span>Post on X</span></a>
+      <button data-a="more"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></i><span>More</span></button>
+    </div>
+    <div class="sc-more" id="sc-more" hidden>
+      <a id="sm-tg" target="_blank" rel="noopener">Telegram</a><a id="sm-wa" target="_blank" rel="noopener">WhatsApp</a><a id="sm-rd" target="_blank" rel="noopener">Reddit</a><button id="sm-sys" hidden>System share…</button>
+    </div>
+    <div class="sc-note" id="sc-note" aria-live="polite"></div>
+    <button class="share-x" id="share-x"><span id="sc-new">Close</span></button>
+  </div>
+</section>
+
+<!-- Return tokens confirm -->
+<div class="dlg" id="dlg" aria-hidden="true"><div class="dlg-in" role="alertdialog" aria-labelledby="dlg-h">
+  <div class="dlg-ic" id="dlg-ic" hidden><i class="wc-ring"></i><img id="dlg-img" alt=""></div>
+  <h4 id="dlg-h">Return your tokens?</h4>
+  <p id="dlg-p">Grok stops swiping and open matches close at their current price. Your tokens are returned in full.</p>
+  <div class="dlg-b"><button class="cta ghost" id="dlg-no">Keep swiping</button><button class="cta" id="dlg-yes">Return tokens</button></div>
+</div></div>
+
+<div class="tip" id="tip" role="tooltip"></div>
+<script src="ribbon.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
